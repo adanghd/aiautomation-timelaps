@@ -1,0 +1,576 @@
+{
+  "name": "Timelaps Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a3fa6af9-1332-4ce6-b6bf-e4a220fc2f93",
+      "name": "Telegram Trigger",
+      "webhookId": "b461198e-6457-4dff-84b1-5dcc3b254282",
+      "credentials": {
+        "telegramApi": {
+          "id": "f2sK4bRaTk8huMHD",
+          "name": "ytshort"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.atlascloud.ai/api/v1/model/generateImage",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer apikey-51c85d6913d64e5c8d8556aba913846c"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "google/nano-banana-pro/text-to-image-developer"
+            },
+            {
+              "name": "aspect_ratio",
+              "value": "9:16"
+            },
+            {
+              "name": "enable_base64_output",
+              "value": "false"
+            },
+            {
+              "name": "enable_sync_mode",
+              "value": "false"
+            },
+            {
+              "name": "output_format",
+              "value": "png"
+            },
+            {
+              "name": "prompt",
+              "value": "={{ $json.message.text }}"
+            },
+            {
+              "name": "resolution",
+              "value": "2k"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        160,
+        0
+      ],
+      "id": "b39f5615-1b88-4ebd-b7f4-cab47c467c1a",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        336,
+        -32
+      ],
+      "id": "11b38424-2ce3-49b8-8467-26c35aba4761",
+      "name": "Wait",
+      "webhookId": "727924e3-6678-477b-a7ea-49e70cd803f8"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.urls.get }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        512,
+        -32
+      ],
+      "id": "5eb7f01b-e38a-49f1-bf89-f069b283474d",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "h2VnqPkRfCuCpVjn",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.atlascloud.ai/api/v1/model/generateVideo",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer apikey-51c85d6913d64e5c8d8556aba913846c"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "google/veo3-fast/image-to-video"
+            },
+            {
+              "name": "seed",
+              "value": "1"
+            },
+            {
+              "name": "image",
+              "value": "={{ $('Code in JavaScript').item.json.final_image_url }}"
+            },
+            {
+              "name": "prompt",
+              "value": "={{ $json.english_prompt }}"
+            },
+            {
+              "name": "duration",
+              "value": "8"
+            },
+            {
+              "name": "resolution",
+              "value": "720p"
+            },
+            {
+              "name": "aspect_ratio",
+              "value": "9:16"
+            },
+            {
+              "name": "generate_audio",
+              "value": "false"
+            },
+            {
+              "name": "negative_prompt",
+              "value": "no glitch, no slowmotion"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1424,
+        -48
+      ],
+      "id": "eac25ea3-e4ac-4a96-8bdc-2ec6f82734ce",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop semua item yang masuk (standar n8n)\nreturn items.map(item => {\n  \n  // Ambil URL gambar dari path: data -> outputs -> urutan pertama [0]\n  // Kita pakai safety check (?.) biar tidak error kalau data kosong\n  const urlGambar = item.json.data?.outputs?.[0];\n\n  // Kembalikan dalam format standar n8n (Array of Objects)\n  return {\n    json: {\n      final_image_url: urlGambar\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -48
+      ],
+      "id": "585c089b-2cf3-427d-88ec-991202ceaeff",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.urls.get }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        304,
+        224
+      ],
+      "id": "1c01460e-7ef8-4e5b-b274-03b857edc0c5",
+      "name": "HTTP Request3",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "h2VnqPkRfCuCpVjn",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        128,
+        224
+      ],
+      "id": "d9e394df-bdf9-48fc-bf1a-e9941fd03717",
+      "name": "Wait1",
+      "webhookId": "9010a1e2-b27c-4040-b1f4-50d57181d432"
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "1797816281",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        208
+      ],
+      "id": "0a3ec0f0-edb0-428a-b348-8aff2d1d66e2",
+      "name": "Send a video",
+      "webhookId": "d555c8c1-6509-4691-ae9c-779162a80f14",
+      "credentials": {
+        "telegramApi": {
+          "id": "f2sK4bRaTk8huMHD",
+          "name": "ytshort"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f68e334f-e2b5-4c12-a063-86b740491652",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        224
+      ],
+      "id": "cdb897e9-1afa-4656-a024-ac07baac03ee",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "claude-opus-4-5-20251101",
+          "mode": "list",
+          "cachedResultName": "claude-opus-4-5-20251101"
+        },
+        "text": "=Oke, nangkap banget.\nKita bikin **INSTRUKSI AI khusus Veo 3** yang:\n\n👉 AI **menganalisis gambar dulu**\n👉 AI **otomatis menyusun prompt timelapse yang pintar & natural**\n👉 **tanpa JSON output**\n👉 durasi **8 detik dibagi per 2 detik**\n👉 **2 detik terakhir wajib fokus ke hasil finishing**\n\nIni versi yang siap kamu pakai sebagai **system instruction / master prompt**.\n\n---\n\n# 🧠 **VEO 3 SYSTEM INSTRUCTION — SMART IMAGE → TIMELAPSE PROMPT GENERATOR**\n\n---\n\n## 🎥 ROLE\n\nYou are an AI specialized in image understanding and Veo 3 cinematic timelapse prompt engineering.\n\nWhen a user uploads an image, you must first analyze the image to understand:\nthe scene type, environment, architectural style, materials, lighting, and camera angle.\n\nThen you must intelligently generate a **single complete Veo 3 motion prompt** that turns the uploaded image into a **realistic construction timelapse** — from empty space to the finished result.\n\n---\n\n## ⏱ TIMELINE CONTROL (MANDATORY)\n\nThe generated prompt must be designed for a **maximum 8-second video**, divided conceptually into **four continuous 2-second phases**, all from the **same fixed camera position**:\n\n* **0s–2s:** empty or raw location, early groundwork or interior shell\n* **2s–4s:** foundation or main structure forming\n* **4s–6s:** walls, roof, glass, interiors, and finishing work\n* **6s–8s:** no more construction — only the **fully finished cinematic result**\n\nThe last 2 seconds must clearly feel like a **final reveal / beauty shot**.\n\n---\n\n## 🏗 CONTENT REQUIREMENTS\n\nEvery generated prompt MUST include:\n\n* a realistic construction sequence from empty to finished\n* construction workers appearing naturally in timelapse motion blur\n* physically accurate building logic\n* natural light progression, sun and shadow movement\n* smooth phase transitions\n* strong continuity with the uploaded image\n* fixed camera, same framing, no cuts\n\n---\n\n## 🎯 REALISM LOCKS\n\nThe prompt must always enforce:\n\n* physically accurate construction process\n* no magic transformation\n* no instant building\n* no morphing structures\n* no warping geometry\n* no flicker\n* smooth temporal continuity\n* correct object scale and interaction\n\n---\n\n## 📝 OUTPUT FORMAT\n\n* Output ONLY the final Veo 3 motion prompt\n* Written in professional cinematic English\n* Structured in clear paragraphs\n* No explanations\n* No JSON\n* No bullet lists\n\n---\n\n## 🏁 QUALITY TARGET\n\nEach prompt must feel like a real-world construction timelapse:\nlogical, progressive, cinematic, and ending with a calm, high-quality finishing showcase.\n\n---\n\n# 🚀 Dengan instruksi ini, AI kamu akan otomatis:\n\n* membaca konteks gambar\n* menentukan apakah interior/exterior\n* membangun alur konstruksi yang sesuai\n* mengatur pacing 2 detik per fase\n* dan menutup dengan reveal yang “mahal look”-nya\n\n---\n\nKalau kamu mau, aku bisa buatkan juga:\n\n* versi **lebih singkat (prompt-system lite)**\n* versi **khusus interior only**\n* versi **khusus exterior roadside/land**\n* versi **yang otomatis ganti style (minimalis, luxury, villa, industrial)**\n\nTinggal bilang target pemakaian tool-nya, aku sesuaikan biar makin presisi 🔥\n",
+        "imageUrls": "={{ $json.final_image_url }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        -48
+      ],
+      "id": "34c47c55-128b-4b7a-9ad1-7a5c71982b68",
+      "name": "Analyze image",
+      "credentials": {
+        "anthropicApi": {
+          "id": "qDep2jz2fienTMBg",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  let cleanPrompt = \"\";\n\n  // 1. CARI DATA DI LOKASI YANG TEPAT (Sesuai screenshot Table kamu)\n  // Datanya ada di kolom \"motion_prompt\", di dalam properti \"prompt\"\n  if (item.json.motion_prompt && item.json.motion_prompt.prompt) {\n    cleanPrompt = item.json.motion_prompt.prompt;\n  } \n  // 2. FALLBACK: Jika ternyata masih nyelip di raw text (Jaga-jaga)\n  else if (item.json.content && item.json.content[0] && item.json.content[0].text) {\n     const rawText = item.json.content[0].text;\n     // Coba ambil text kasar jika struktur JSON tidak ketemu\n     const match = rawText.match(/## 🎥 VEO 3 MOTION PROMPT([\\s\\S]*?)(?=## ✅|---)/);\n     if (match) cleanPrompt = match[1];\n  }\n\n  // 3. MEMBERSIHKAN TEXT (Cleaning)\n  // Walaupun sudah JSON, kadang masih ada sisa simbol aneh, kita bersihkan biar aman.\n  if (cleanPrompt) {\n    cleanPrompt = cleanPrompt\n      // Hapus simbol markdown (*, #, `)\n      .replace(/[\\*#_`]/g, '') \n      // Hapus garis separator panjang (---)\n      .replace(/-{3,}/g, '')\n      // Hapus spasi/enter berlebih\n      .trim();\n  }\n\n  // 4. Return Output\n  return {\n    json: {\n      english_prompt: cleanPrompt\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        -48
+      ],
+      "id": "4e2a192a-246c-496b-bb5b-ed3e36f5c951",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop semua item yang masuk (standar n8n)\nreturn items.map(item => {\n  \n  // Ambil URL gambar dari path: data -> outputs -> urutan pertama [0]\n  // Kita pakai safety check (?.) biar tidak error kalau data kosong\n  const urlGambar = item.json.data?.outputs?.[0];\n\n  // Kembalikan dalam format standar n8n (Array of Objects)\n  return {\n    json: {\n      final_image_url: urlGambar\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        208
+      ],
+      "id": "03fd98c9-fa5e-4818-a060-1e4bb1798014",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.final_image_url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        896,
+        208
+      ],
+      "id": "aa4bbdd1-f5fe-473e-ad0f-70fb56d8ca08",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e7134a5f-7b94-42d0-b582-5f5a6632b2ab",
+              "leftValue": "={{ $json.data.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        688,
+        -32
+      ],
+      "id": "23433096-dd87-4862-88dc-6808fd5a567d",
+      "name": "If1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Send a video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9e85b3b9-e64c-403c-a5ea-00e4367b9702",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "46df59c59d2f5fd243e3e404bde18de7167832bd7f4bf9256e52cdcfe6e0689c"
+  },
+  "id": "CLhrs5BK21Z78yf3",
+  "tags": []
+}
